@@ -1,0 +1,7 @@
+../Core/Src/main.c:72:5:main	8	static
+../Core/Src/main.c:124:6:SystemClock_Config	88	static
+../Core/Src/main.c:172:13:MX_SPI2_Init	8	static
+../Core/Src/main.c:210:13:MX_USART2_UART_Init	8	static
+../Core/Src/main.c:243:13:MX_GPIO_Init	48	static
+../Core/Src/main.c:287:6:IMU_read_Callback	16	static
+../Core/Src/main.c:303:6:Error_Handler	4	static,ignoring_inline_asm
