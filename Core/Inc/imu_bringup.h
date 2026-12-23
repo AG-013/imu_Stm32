@@ -1,85 +1,10 @@
 
 #ifndef IMU_BRINGUP_H
+#define IMU_BRINGUP_H
 
+#include "stm32f4xx_hal.h"
 #include <stdbool.h>
 #include <stdint.h>
-
-// /* User Configuration */ DOES THIS NEED TO BE HERE ?? -- NEED TO CHANGE IMPLEMENTATION OF FUNCTION TO REQUEST IN MAIN.c rather than in this one.
-// #define ICM20948_SPI					(&hspi2)
-//
-// #define ICM20948_SPI_CS_PIN_PORT		GPIOA
-// #define ICM20948_SPI_CS_PIN_NUMBER		GPIO_PIN_4
-
-
-// ERRORS OF LAST BUILD
-//21:11:32 **** Incremental Build of configuration Debug for project SPI_Test ****
-//make -j20 all
-//arm-none-eabi-gcc "../Core/Src/imu_bringup.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F446xx -c -I../Core/Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/imu_bringup.d" -MT"Core/Src/imu_bringup.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/imu_bringup.o"
-//arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F446xx -c -I../Core/Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/main.o"
-//../Core/Src/imu_bringup.c: In function 'icm20948_device_reset':
-//../Core/Src/imu_bringup.c:157:9: warning: implicit declaration of function 'HAL_Delay' [-Wimplicit-function-declaration]
-//  157 |         HAL_Delay(100);
-//      |         ^~~~~~~~~
-//../Core/Src/imu_bringup.c: In function 'cs_high':
-//../Core/Src/imu_bringup.c:414:9: warning: implicit declaration of function 'HAL_GPIO_WritePin' [-Wimplicit-function-declaration]
-//  414 |         HAL_GPIO_WritePin(ICM20948_SPI_CS_PIN_PORT, ICM20948_SPI_CS_PIN_NUMBER, SET);
-//      |         ^~~~~~~~~~~~~~~~~
-//../Core/Src/imu_bringup.c:414:27: error: 'ICM20948_SPI_CS_PIN_PORT' undeclared (first use in this function)
-//  414 |         HAL_GPIO_WritePin(ICM20948_SPI_CS_PIN_PORT, ICM20948_SPI_CS_PIN_NUMBER, SET);
-//      |                           ^~~~~~~~~~~~~~~~~~~~~~~~
-//../Core/Src/imu_bringup.c:414:27: note: each undeclared identifier is reported only once for each function it appears in
-//../Core/Src/imu_bringup.c:414:53: error: 'ICM20948_SPI_CS_PIN_NUMBER' undeclared (first use in this function)
-//  414 |         HAL_GPIO_WritePin(ICM20948_SPI_CS_PIN_PORT, ICM20948_SPI_CS_PIN_NUMBER, SET);
-//      |                                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~
-//../Core/Src/imu_bringup.c:414:81: error: 'SET' undeclared (first use in this function)
-//  414 |         HAL_GPIO_WritePin(ICM20948_SPI_CS_PIN_PORT, ICM20948_SPI_CS_PIN_NUMBER, SET);
-//      |                                                                                 ^~~
-//../Core/Src/imu_bringup.c: In function 'cs_low':
-//../Core/Src/imu_bringup.c:419:27: error: 'ICM20948_SPI_CS_PIN_PORT' undeclared (first use in this function)
-//  419 |         HAL_GPIO_WritePin(ICM20948_SPI_CS_PIN_PORT, ICM20948_SPI_CS_PIN_NUMBER, RESET);
-//      |                           ^~~~~~~~~~~~~~~~~~~~~~~~
-//../Core/Src/imu_bringup.c:419:53: error: 'ICM20948_SPI_CS_PIN_NUMBER' undeclared (first use in this function)
-//  419 |         HAL_GPIO_WritePin(ICM20948_SPI_CS_PIN_PORT, ICM20948_SPI_CS_PIN_NUMBER, RESET);
-//      |                                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~
-//../Core/Src/imu_bringup.c:419:81: error: 'RESET' undeclared (first use in this function)
-//  419 |         HAL_GPIO_WritePin(ICM20948_SPI_CS_PIN_PORT, ICM20948_SPI_CS_PIN_NUMBER, RESET);
-//      |                                                                                 ^~~~~
-//../Core/Src/imu_bringup.c: In function 'select_user_bank':
-//../Core/Src/imu_bringup.c:429:9: warning: implicit declaration of function 'HAL_SPI_Transmit' [-Wimplicit-function-declaration]
-//  429 |         HAL_SPI_Transmit(ICM20948_SPI, write_reg, 2, 10);
-//      |         ^~~~~~~~~~~~~~~~
-//../Core/Src/imu_bringup.c:429:26: error: 'ICM20948_SPI' undeclared (first use in this function); did you mean 'ICM20948_ID'?
-//  429 |         HAL_SPI_Transmit(ICM20948_SPI, write_reg, 2, 10);
-//      |                          ^~~~~~~~~~~~
-//      |                          ICM20948_ID
-//../Core/Src/imu_bringup.c: In function 'read_single_icm20948_reg':
-//../Core/Src/imu_bringup.c:440:26: error: 'ICM20948_SPI' undeclared (first use in this function); did you mean 'ICM20948_ID'?
-//  440 |         HAL_SPI_Transmit(ICM20948_SPI, &read_reg, 1, 1000);
-//      |                          ^~~~~~~~~~~~
-//      |                          ICM20948_ID
-//../Core/Src/imu_bringup.c:441:9: warning: implicit declaration of function 'HAL_SPI_Receive' [-Wimplicit-function-declaration]
-//  441 |         HAL_SPI_Receive(ICM20948_SPI, &reg_val, 1, 1000);
-//      |         ^~~~~~~~~~~~~~~
-//../Core/Src/imu_bringup.c: In function 'write_single_icm20948_reg':
-//../Core/Src/imu_bringup.c:456:26: error: 'ICM20948_SPI' undeclared (first use in this function); did you mean 'ICM20948_ID'?
-//  456 |         HAL_SPI_Transmit(ICM20948_SPI, write_reg, 2, 1000);
-//      |                          ^~~~~~~~~~~~
-//      |                          ICM20948_ID
-//../Core/Src/imu_bringup.c: In function 'read_multiple_icm20948_reg':
-//../Core/Src/imu_bringup.c:467:26: error: 'ICM20948_SPI' undeclared (first use in this function); did you mean 'ICM20948_ID'?
-//  467 |         HAL_SPI_Transmit(ICM20948_SPI, &read_reg, 1, 1000);
-//      |                          ^~~~~~~~~~~~
-//      |                          ICM20948_ID
-//../Core/Src/imu_bringup.c: In function 'write_multiple_icm20948_reg':
-//../Core/Src/imu_bringup.c:480:26: error: 'ICM20948_SPI' undeclared (first use in this function); did you mean 'ICM20948_ID'?
-//  480 |         HAL_SPI_Transmit(ICM20948_SPI, &write_reg, 1, 1000);
-//      |                          ^~~~~~~~~~~~
-//      |                          ICM20948_ID
-//make: *** [Core/Src/subdir.mk:37: Core/Src/imu_bringup.o] Error 1
-//make: *** Waiting for unfinished jobs....
-//"make -j20 all" terminated with exit code 2. Build might be incomplete.
-//
-//21:11:33 Build Failed. 13 errors, 4 warnings. (took 173ms)
 
 /* Defines */
 #define READ							0x80
@@ -133,7 +58,7 @@ typedef enum
 
 // sensor init function.
 // if sensor id is wrong, it is stuck in while.
-void icm20948_init();
+void icm20948_init(SPI_HandleTypeDef *spi, GPIO_TypeDef *cs_port, uint16_t cs_pin);
 void ak09916_init();
 
 // 16 bits ADC value. raw data.

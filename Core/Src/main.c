@@ -103,7 +103,7 @@ int main(void)
   MX_SPI2_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
-  icm20948_init();
+  icm20948_init(&hspi2, GPIOA, GPIO_PIN_9);
   ak09916_init();
 
   /* USER CODE END 2 */

@@ -3,6 +3,9 @@
 
 static float gyro_scale_factor;
 static float accel_scale_factor;
+static SPI_HandleTypeDef *icm20948_spi;
+static GPIO_TypeDef *icm20948_cs_port;
+static uint16_t icm20948_cs_pin;
 
 
 /* Static Functions */
@@ -22,8 +25,11 @@ static uint8_t* read_multiple_ak09916_reg(uint8_t reg, uint8_t len);
 
 
 /* Main Functions */
-void icm20948_init()
+void icm20948_init(SPI_HandleTypeDef *spi, GPIO_TypeDef *cs_port, uint16_t cs_pin)
 {
+	icm20948_spi = spi;
+	icm20948_cs_port = cs_port;
+	icm20948_cs_pin = cs_pin;
 	while(!icm20948_who_am_i());
 
 	icm20948_device_reset();
@@ -411,12 +417,12 @@ void icm20948_accel_full_scale_select(accel_full_scale full_scale)
 /* Static Functions */
 static void cs_high()
 {
-	HAL_GPIO_WritePin(ICM20948_SPI_CS_PIN_PORT, ICM20948_SPI_CS_PIN_NUMBER, SET);	
+	HAL_GPIO_WritePin(icm20948_cs_port, icm20948_cs_pin, GPIO_PIN_SET);
 }
 
 static void cs_low()
 {
-	HAL_GPIO_WritePin(ICM20948_SPI_CS_PIN_PORT, ICM20948_SPI_CS_PIN_NUMBER, RESET);
+	HAL_GPIO_WritePin(icm20948_cs_port, icm20948_cs_pin, GPIO_PIN_RESET);
 }
 
 static void select_user_bank(userbank ub)
@@ -426,7 +432,7 @@ static void select_user_bank(userbank ub)
 	write_reg[1] = ub;
 
 	cs_low();
-	HAL_SPI_Transmit(ICM20948_SPI, write_reg, 2, 10);
+	HAL_SPI_Transmit(icm20948_spi, write_reg, 2, 10);
 	cs_high();
 }
 
@@ -437,8 +443,8 @@ static uint8_t read_single_icm20948_reg(userbank ub, uint8_t reg)
 	select_user_bank(ub);
 
 	cs_low();
-	HAL_SPI_Transmit(ICM20948_SPI, &read_reg, 1, 1000);
-	HAL_SPI_Receive(ICM20948_SPI, &reg_val, 1, 1000);
+	HAL_SPI_Transmit(icm20948_spi, &read_reg, 1, 1000);
+	HAL_SPI_Receive(icm20948_spi, &reg_val, 1, 1000);
 	cs_high();
 
 	return reg_val;
@@ -453,7 +459,7 @@ static void write_single_icm20948_reg(userbank ub, uint8_t reg, uint8_t val)
 	select_user_bank(ub);
 
 	cs_low();
-	HAL_SPI_Transmit(ICM20948_SPI, write_reg, 2, 1000);
+	HAL_SPI_Transmit(icm20948_spi, write_reg, 2, 1000);
 	cs_high();
 }
 
@@ -464,8 +470,8 @@ static uint8_t* read_multiple_icm20948_reg(userbank ub, uint8_t reg, uint8_t len
 	select_user_bank(ub);
 
 	cs_low();
-	HAL_SPI_Transmit(ICM20948_SPI, &read_reg, 1, 1000);
-	HAL_SPI_Receive(ICM20948_SPI, reg_val, len, 1000);
+	HAL_SPI_Transmit(icm20948_spi, &read_reg, 1, 1000);
+	HAL_SPI_Receive(icm20948_spi, reg_val, len, 1000);
 	cs_high();
 
 	return reg_val;
@@ -477,8 +483,8 @@ static void write_multiple_icm20948_reg(userbank ub, uint8_t reg, uint8_t* val, 
 	select_user_bank(ub);
 
 	cs_low();
-	HAL_SPI_Transmit(ICM20948_SPI, &write_reg, 1, 1000);
-	HAL_SPI_Transmit(ICM20948_SPI, val, len, 1000);
+	HAL_SPI_Transmit(icm20948_spi, &write_reg, 1, 1000);
+	HAL_SPI_Transmit(icm20948_spi, val, len, 1000);
 	cs_high();
 }
 
