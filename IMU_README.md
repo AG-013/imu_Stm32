@@ -3,14 +3,13 @@
 ## Current
 
 - STM32 HAL implementation for the ICM-20948 and AK09916.
-- `imu_bringup.h` includes HAL declarations and uses an include guard.
-- `icm20948_init()` receives the SPI handle and chip-select GPIO port/pin from `main.c`.
-- SPI and chip-select operations use the configuration passed by the caller.
-- Current call example: `icm20948_init(&hspi2, GPIOA, GPIO_PIN_9);`
+- `icm20948_device_t` holds SPI/CS identity, scale factors, and an instance read buffer.
+- ICM-20948 and AK09916 APIs/helpers are being converted to accept a device instance.
+- Module-global SPI/CS/scale state and the static read buffer have been removed.
+- Object initialization example: `icm20948_init(&imu1, &hspi2, GPIOA, GPIO_PIN_9);`
+- Refactor build verification is pending final link validation.
 
 ## Upcoming: Multiple IMUs
 
-- Replace module-global SPI, chip-select, scale, and state variables with a per-IMU device context.
-- Pass a separate device instance to initialization and read/configuration functions for each physical IMU.
-- Store independent SPI/CS settings and sensor configuration for each IMU.
-- Serialize shared-bus SPI transactions and provide separate read buffers.
+- Finish call-site/build verification and add separate instances for additional IMUs.
+- Serialize shared-bus SPI transactions and isolate their device state.

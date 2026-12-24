@@ -20,17 +20,17 @@
 ## ICM-20948/AK09916 state
 
 - [Core/Inc/imu_bringup.h](Core/Inc/imu_bringup.h) has HAL declarations and an include guard.
-- [Core/Src/imu_bringup.c](Core/Src/imu_bringup.c) currently receives a SPI handle and CS GPIO port/pin in `icm20948_init()`.
-- [Core/Src/main.c](Core/Src/main.c) currently initializes it with `&hspi2`, `GPIOA`, and `GPIO_PIN_9`.
-- The module still stores SPI/CS and scale/state values in globals, so it is configured for one active IMU context.
-- Multiple physical IMUs are possible with shared or separate SPI resources, but require an instance/device-context refactor rather than repeated calls using module globals.
+- [Core/Src/imu_bringup.c](Core/Src/imu_bringup.c) is in progress converting ICM-20948 and AK09916 APIs/helpers to pass `icm20948_device_t *`.
+- The device context holds SPI/CS identity, scale factors, and an instance read buffer.
+- [Core/Src/main.c](Core/Src/main.c) declares `imu1` and initializes it from `main.c` with `&hspi2`, `GPIOA`, and `GPIO_PIN_9`.
+- Module-global SPI/CS/scale state and the static read buffer have been removed.
+- Object/refactor linking is pending re-verification after the linker-script path update.
 
 ## Planned multi-IMU changes
 
-- Replace module-global device configuration/state with a per-IMU context containing SPI handle, CS port/pin, scale factors, buffers/state, and configuration.
-- Pass one separate device instance to initialization, read, and configuration operations.
-- Serialize shared-bus SPI transactions and isolate read buffers.
-- Keep AK09916 access instance-based because it is routed through the corresponding ICM-20948 I2C master.
+- Finish call-site/build verification and add separate device instances for additional IMUs.
+- Serialize shared-bus SPI transactions and isolate each device’s state/buffers.
+- Keep AK09916 access tied to its corresponding ICM-20948 device context.
 
 ## Collaborative constraints
 

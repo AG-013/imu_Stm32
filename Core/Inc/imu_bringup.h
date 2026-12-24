@@ -43,6 +43,16 @@ typedef struct
 	float z;
 } axises;
 
+typedef struct
+{
+	SPI_HandleTypeDef *spi;
+	GPIO_TypeDef *cs_port;
+	uint16_t cs_pin;
+	float gyro_scale_factor;
+	float accel_scale_factor;
+	uint8_t read_buffer[6];
+} icm20948_device_t;
+
 typedef enum
 {
 	power_down_mode = 0,
@@ -58,53 +68,53 @@ typedef enum
 
 // sensor init function.
 // if sensor id is wrong, it is stuck in while.
-void icm20948_init(SPI_HandleTypeDef *spi, GPIO_TypeDef *cs_port, uint16_t cs_pin);
-void ak09916_init();
+bool icm20948_init(icm20948_device_t *device, SPI_HandleTypeDef *spi, GPIO_TypeDef *cs_port, uint16_t cs_pin);
+void ak09916_init(icm20948_device_t *device);
 
 // 16 bits ADC value. raw data.
-void icm20948_gyro_read(axises* data);	
-void icm20948_accel_read(axises* data);
-bool ak09916_mag_read(axises* data); 
+void icm20948_gyro_read(icm20948_device_t *device, axises* data);	
+void icm20948_accel_read(icm20948_device_t *device, axises* data);
+bool ak09916_mag_read(icm20948_device_t *device, axises* data); 
 
 // Convert 16 bits ADC value to their unit.
-void icm20948_gyro_read_dps(axises* data); 
-void icm20948_accel_read_g(axises* data);
-bool ak09916_mag_read_uT(axises* data);
+void icm20948_gyro_read_dps(icm20948_device_t *device, axises* data); 
+void icm20948_accel_read_g(icm20948_device_t *device, axises* data);
+bool ak09916_mag_read_uT(icm20948_device_t *device, axises* data);
 
 
 /* Sub Functions */
-bool icm20948_who_am_i();
-bool ak09916_who_am_i();
+bool icm20948_who_am_i(icm20948_device_t *device);
+bool ak09916_who_am_i(icm20948_device_t *device);
 
-void icm20948_device_reset();
-void ak09916_soft_reset();
+void icm20948_device_reset(icm20948_device_t *device);
+void ak09916_soft_reset(icm20948_device_t *device);
 
-void icm20948_wakeup();
-void icm20948_sleep();
+void icm20948_wakeup(icm20948_device_t *device);
+void icm20948_sleep(icm20948_device_t *device);
 
-void icm20948_spi_slave_enable();
+void icm20948_spi_slave_enable(icm20948_device_t *device);
 
-void icm20948_i2c_master_reset();
-void icm20948_i2c_master_enable();
-void icm20948_i2c_master_clk_frq(uint8_t config); // 0 - 15
+void icm20948_i2c_master_reset(icm20948_device_t *device);
+void icm20948_i2c_master_enable(icm20948_device_t *device);
+void icm20948_i2c_master_clk_frq(icm20948_device_t *device, uint8_t config); // 0 - 15
 
-void icm20948_clock_source(uint8_t source);
-void icm20948_odr_align_enable();
+void icm20948_clock_source(icm20948_device_t *device, uint8_t source);
+void icm20948_odr_align_enable(icm20948_device_t *device);
 
-void icm20948_gyro_low_pass_filter(uint8_t config); // 0 - 7
-void icm20948_accel_low_pass_filter(uint8_t config); // 0 - 7
+void icm20948_gyro_low_pass_filter(icm20948_device_t *device, uint8_t config); // 0 - 7
+void icm20948_accel_low_pass_filter(icm20948_device_t *device, uint8_t config); // 0 - 7
 
 // Output Data Rate = 1.125kHz / (1 + divider)
-void icm20948_gyro_sample_rate_divider(uint8_t divider);
-void icm20948_accel_sample_rate_divider(uint16_t divider);
-void ak09916_operation_mode_setting(operation_mode mode);
+void icm20948_gyro_sample_rate_divider(icm20948_device_t *device, uint8_t divider);
+void icm20948_accel_sample_rate_divider(icm20948_device_t *device, uint16_t divider);
+void ak09916_operation_mode_setting(icm20948_device_t *device, operation_mode mode);
 
 // Calibration before select full scale.
-void icm20948_gyro_calibration();
-void icm20948_accel_calibration();
+void icm20948_gyro_calibration(icm20948_device_t *device);
+void icm20948_accel_calibration(icm20948_device_t *device);
 
-void icm20948_gyro_full_scale_select(gyro_full_scale full_scale);
-void icm20948_accel_full_scale_select(accel_full_scale full_scale);
+void icm20948_gyro_full_scale_select(icm20948_device_t *device, gyro_full_scale full_scale);
+void icm20948_accel_full_scale_select(icm20948_device_t *device, accel_full_scale full_scale);
 
 
 /* ICM-20948 Registers */

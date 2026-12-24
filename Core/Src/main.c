@@ -45,6 +45,7 @@ SPI_HandleTypeDef hspi2;
 UART_HandleTypeDef huart2;
 
 /* USER CODE BEGIN PV */
+icm20948_device_t imu1 = {0};
 uint8_t TX_Buffer[2] = {0x80, 0x00}; // DATA SEND
 uint8_t RX_Data_Buffer[2] = {0};     // DATA RECEIVE buffer
 uint8_t who_am_i = 0;                // decleration
@@ -102,8 +103,8 @@ int main(void)
   MX_SPI2_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
-  icm20948_init(&hspi2, GPIOA, GPIO_PIN_9);
-  ak09916_init();
+  icm20948_init(&imu1, &hspi2, GPIOA, GPIO_PIN_9);
+  ak09916_init(&imu1);
 
   /* USER CODE END 2 */
 
@@ -121,9 +122,9 @@ int main(void)
     }
 
     // Currently for testing purposes.
-    icm20948_gyro_read_dps(&my_gyro);
-    icm20948_accel_read_g(&my_accel);
-    ak09916_mag_read_uT(&my_mag);
+    icm20948_gyro_read_dps(&imu1, &my_gyro);
+    icm20948_accel_read_g(&imu1, &my_accel);
+    ak09916_mag_read_uT(&imu1, &my_mag);
   }
   /* USER CODE END 3 */
 }
