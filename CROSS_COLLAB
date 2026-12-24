@@ -1,0 +1,139 @@
+# **TODO: Configure STM32 CMake + VS Code workflow**
+
+**Objective:** Get the STM32F446RE project building independently in VS Code using the same ARM GNU compiler/toolchain as STM32CubeIDE.
+
+Keep STM32CubeIDE as the main firmware testing environment.
+
+## **Phase 1 — Verify STM32CubeIDE toolchain**
+
+When you have access to the STM32IDE laptop:
+
+- Open STM32CubeIDE.
+- Open your SPI_Test project.
+- Navigate to `Project → Properties → C/C++ Build → Settings`.
+- Locate MCU GCC Compiler settings.
+- Record ARM GNU GCC compiler version.
+- Find the compiler executable location (`arm-none-eabi-gcc.exe`).
+- Locate `arm-none-eabi-objcopy.exe`.
+- Locate `arm-none-eabi-size.exe`.
+- Record the linker script being used.
+- Record the MCU architecture/compiler flags.
+
+## **Phase 2 — Verify VS Code environment**
+
+On your development laptop:
+
+- Open VS Code terminal.
+- Run:
+
+```powershell
+arm-none-eabi-gcc --version
+```
+
+- Run:
+
+```powershell
+where.exe arm-none-eabi-gcc
+```
+
+- Check whether Ninja is installed:
+
+```powershell
+ninja --version
+```
+
+- Check CMake:
+
+```powershell
+cmake --version
+```
+
+- Confirm STM32 Extension Pack and CMake Tools extensions are installed.
+
+## **Phase 3 — Configure CMake toolchain**
+
+Project structure:
+
+```plaintext
+SPI_Test/
+│
+├── CMakeLists.txt
+├── CMakePresets.json
+│
+├── cmake/
+│   ├── gcc-arm-none-eabi.cmake
+│   └── stm32cubemx/
+│       └── CMakeLists.txt
+│
+├── Core/
+├── Drivers/
+├── startup_stm32f446xx.s
+└── STM32F446RETX_FLASH.ld
+```
+
+Tasks:
+
+- Create `gcc-arm-none-eabi.cmake`.
+- Configure ARM GCC compiler path.
+- Configure ASM compiler.
+- Set ARM Cortex-M4 architecture flags.
+- Configure FPU and floating-point ABI consistently with STM32CubeIDE.
+- Configure linker script.
+- Configure linker options and libraries.
+- Verify startup assembly compatibility.
+
+## **Phase 4 — Configure and build in VS Code**
+
+Using CMake Tools:
+
+- Open the project root directory.
+- Select `CMake: Select Configure Preset`.
+- Select `Debug`.
+- Run `CMake: Configure`.
+- Check compiler detection.
+- Check for missing source files or libraries.
+- Select `CMake: Select Build Preset`.
+- Select `Debug`.
+- Run `CMake: Build`.
+- Verify `.elf` generation.
+- Check firmware size using `arm-none-eabi-size`.
+
+## **Phase 5 — Compare both build environments**
+
+| Item                | STM32CubeIDE | VS Code     |
+| ------------------- | ------------ | ----------- |
+| Compiler version    | To record    | To verify   |
+| MCU                 | STM32F446RE  | STM32F446RE |
+| Architecture        | Cortex-M4    | Cortex-M4   |
+| FPU                 | To record    | To match    |
+| Linker script       | To record    | To match    |
+| Debug configuration | To record    | Debug       |
+| ELF generation      | Verify       | Verify      |
+
+- Compare compiler versions.
+- Compare linker scripts.
+- Compare compiler and linker flags.
+- Compare memory usage.
+- Flash VS Code-generated firmware onto STM32.
+- Test existing firmware functionality.
+
+## **Phase 6 — Git workflow**
+
+- Commit `CMakePresets.json`.
+- Commit the ARM toolchain file.
+- Keep both CMakeLists files.
+- Add generated build directories to `.gitignore`.
+- Document build instructions in README.
+- Verify another developer can clone and build the project.
+
+## **Important technical notes**
+
+Three things to remember:
+
+1. **Two CMakeLists files are intentional.** The root file manages the project; the STM32CubeMX file manages generated STM32 infrastructure.
+2. **Compiler compatibility matters.** Matching the GCC version is desirable, but matching architecture, ABI, linker script and startup configuration is essential.
+3. **Successful compilation does not guarantee equivalent firmware.** Ultimately, test the VS Code-generated firmware on the physical STM32.
+
+## **Final milestone**
+
+**Priority:** Complete Phases 1–4 first. Don't spend time optimising or modifying the CMake structure until you have verified the existing toolchain and build configuration.
